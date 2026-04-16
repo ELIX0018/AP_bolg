@@ -99,6 +99,43 @@ const config = reactive({
 const getUser = (uid, show) => {
 
 }
+
+// 格式化评论数据 - 将后端返回的扁平格式转换为组件期望的嵌套格式
+const formatComment = (comment) => {
+  if (!comment) return null;
+  
+  const formatted = {
+    id: comment.id,
+    parentId: comment.parentId,
+    uid: comment.userId,
+    address: comment.address,
+    content: comment.content,
+    likes: comment.likes || 0,
+    createTime: comment.createTime,
+    contentImg: comment.contentImg,
+    user: {
+      id: comment.userId,
+      username: comment.username || '匿名用户',
+      avatar: comment.avatar,
+      level: comment.userPowerId >= 999 ? 6 : 1,
+      homeLink: `1`
+    },
+    reply: {
+      total: 0,
+      list: []
+    }
+  };
+  
+  if (comment.reply && comment.reply.length > 0) {
+    formatted.reply = {
+      total: comment.reply.length,
+      list: comment.reply.map(formatComment)
+    };
+  }
+  
+  return formatted;
+};
+
 //获取所有留言
 const get_LeaveAll=async()=>{
   try {
@@ -108,16 +145,23 @@ const get_LeaveAll=async()=>{
       limit: pageData.limit
     });
     
-    if (response.data.ec === '0') {
-      config.comments = response.data.data.comments;
-      config.total = response.data.data.pagination.total;
+    if (response.ec === '0') {
+      const formattedComments = response.data.comments.map(formatComment);
+      
+      if (pageData.page === 1) {
+        config.comments = formattedComments;
+      } else {
+        config.comments = [...config.comments, ...formattedComments];
+      }
+      
+      config.total = response.data.pagination.total;
       
       // 检查是否还有更多数据
-      if (response.data.data.comments.length < pageData.limit) {
+      if (response.data.comments.length < pageData.limit) {
         loadingEnd.value = true;
       }
     } else {
-      message.error('获取留言失败: ' + response.data.em);
+      message.error('获取留言失败: ' + response.em);
     }
   } catch (error) {
     message.error('网络错误，无法获取留言');
@@ -152,8 +196,8 @@ const submit = async ({ content, parentId, files, finish, reply, mentionList}) =
       parentId: parentId
     });
     
-    if (response.data.ec === '0') {
-      const newComment = response.data.data;
+    if (response.ec === '0') {
+      const newComment = response.data;
       // 格式化新留言的数据结构
       const formattedComment = {
         id: newComment.id,
@@ -161,33 +205,36 @@ const submit = async ({ content, parentId, files, finish, reply, mentionList}) =
         uid: newComment.userId,
         address: newComment.address,
         content: newComment.content,
-        likes: newComment.likes,
+        likes: newComment.likes || 0,
         createTime: newComment.createTime,
         contentImg: newComment.contentImg,
         user: {
+          id: newComment.userId,
           username: newComment.username,
           avatar: newComment.avatar,
           level: newComment.userPowerId >= 999 ? 6 : 1,
           homeLink: `1`
         },
-        reply: []
+        reply: {
+          total: 0,
+          list: []
+        }
       }
       
+      // 告诉组件提交完成，并传递新评论数据
       finish(formattedComment)
       UToast({ message: '留言成功!', type: 'success' })
       
-      // 重新加载留言列表
-      pageData.page = 1;
-      loadingEnd.value = false;
-      get_LeaveAll();
+      // 更新总数
+      config.total++
     } else {
-      UToast({ message: '留言失败: ' + response.data.em, type: 'error' })
-      finish(null)
+      UToast({ message: '留言失败: ' + response.em, type: 'error' })
+      finish()
     }
   } catch (error) {
     console.error('提交留言失败:', error);
     UToast({ message: '网络错误，留言失败', type: 'error' })
-    finish(null)
+    finish()
   }
 }
 
@@ -239,15 +286,24 @@ const replyPage = async (parentId, pageNum, pageSize, finish) => {
       limit: pageSize
     });
     
-    if (response.data.ec === '0') {
+    if (response.ec === '0') {
       // 过滤出当前留言的回复
-      const replies = response.data.data.comments.filter(comment => 
-        comment.parentId === parentId
-      );
+      const allReplies = [];
+      
+      // 在所有留言中查找回复
+      response.data.comments.forEach(comment => {
+        if (comment.reply && comment.reply.length > 0) {
+          comment.reply.forEach(reply => {
+            if (reply.parentId === parentId) {
+              allReplies.push(formatComment(reply));
+            }
+          });
+        }
+      });
       
       const tmp = {
-        total: replies.length,
-        list: page(pageNum, pageSize, replies)
+        total: allReplies.length,
+        list: page(pageNum, pageSize, allReplies)
       }
       finish(tmp)
     } else {

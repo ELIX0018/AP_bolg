@@ -7,7 +7,7 @@ export const getUserInfoApi = () => get('/api/auth/me');
 export const updateUserProfileApi = (data: any) => put('/api/auth/profile', data);
 
 // 文章相关接口
-export const getArticlesApi = (params: any) => get('/api/articles', { params });
+export const getArticlesApi = (params: any) => get('/api/articles', params);
 export const getArticleByIdApi = (id: string) => get(`/api/articles/${id}`);
 export const createArticleApi = (data: any) => post('/api/articles', data);
 export const updateArticleApi = (id: string, data: any) => put(`/api/articles/${id}`, data);
@@ -20,16 +20,16 @@ export const getDiaryByIdApi = (id: string) => get(`/api/diaries/${id}`);
 export const createDiaryApi = (data: any) => post('/api/diaries', data);
 export const updateDiaryApi = (id: string, data: any) => put(`/api/diaries/${id}`, data);
 export const deleteDiaryApi = (id: string) => del(`/api/diaries/${id}`);
-export const getUserDiariesApi = (userId: string, params: any) => get(`/api/diaries/user/${userId}`, { params });
+export const getUserDiariesApi = (userId: string, params: any) => get(`/api/diaries/user/${userId}`, params);
 
 // 留言板相关接口
-export const getGuestbookApi = (params: any) => get('/api/guestbook', { params });
+export const getGuestbookApi = (params: any) => get('/api/guestbook', params);
 export const createGuestbookApi = (data: any) => post('/api/guestbook', data);
 export const deleteGuestbookApi = (id: string) => del(`/api/guestbook/${id}`);
 export const likeGuestbookApi = (id: string) => post(`/api/guestbook/${id}/like`);
 
 // 文章评论相关接口
-export const getArticleCommentsApi = (articleId: string, params: any) => get(`/api/guestbook/article/${articleId}`, { params });
+export const getArticleCommentsApi = (articleId: string, params: any) => get(`/api/guestbook/article/${articleId}`, params);
 export const createArticleCommentApi = (articleId: string, data: any) => post(`/api/guestbook/article/${articleId}`, data);
 
 // 文件上传接口
