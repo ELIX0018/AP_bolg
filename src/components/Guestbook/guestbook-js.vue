@@ -197,36 +197,15 @@ const submit = async ({ content, parentId, files, finish, reply, mentionList}) =
     });
     
     if (response.ec === '0') {
-      const newComment = response.data;
-      // 格式化新留言的数据结构
-      const formattedComment = {
-        id: newComment.id,
-        parentId: newComment.parentId,
-        uid: newComment.userId,
-        address: newComment.address,
-        content: newComment.content,
-        likes: newComment.likes || 0,
-        createTime: newComment.createTime,
-        contentImg: newComment.contentImg,
-        user: {
-          id: newComment.userId,
-          username: newComment.username,
-          avatar: newComment.avatar,
-          level: newComment.userPowerId >= 999 ? 6 : 1,
-          homeLink: `1`
-        },
-        reply: {
-          total: 0,
-          list: []
-        }
-      }
-      
-      // 告诉组件提交完成，并传递新评论数据
-      finish(formattedComment)
       UToast({ message: '留言成功!', type: 'success' })
       
-      // 更新总数
-      config.total++
+      // 告诉组件提交完成
+      finish()
+      
+      // 重新加载留言列表，确保数据顺序与刷新后一致
+      pageData.page = 1;
+      loadingEnd.value = false;
+      await get_LeaveAll();
     } else {
       UToast({ message: '留言失败: ' + response.em, type: 'error' })
       finish()
