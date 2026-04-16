@@ -119,6 +119,10 @@ const formatComment = (comment) => {
       avatar: comment.avatar,
       level: comment.userPowerId >= 999 ? 6 : 1,
       homeLink: `1`
+    },
+    reply: {
+      total: 0,
+      list: []
     }
   };
   
@@ -201,33 +205,36 @@ const submit = async ({ content, parentId, files, finish, reply, mentionList}) =
         uid: newComment.userId,
         address: newComment.address,
         content: newComment.content,
-        likes: newComment.likes,
+        likes: newComment.likes || 0,
         createTime: newComment.createTime,
         contentImg: newComment.contentImg,
         user: {
+          id: newComment.userId,
           username: newComment.username,
           avatar: newComment.avatar,
           level: newComment.userPowerId >= 999 ? 6 : 1,
           homeLink: `1`
         },
-        reply: []
+        reply: {
+          total: 0,
+          list: []
+        }
       }
       
+      // 告诉组件提交完成，并传递新评论数据
       finish(formattedComment)
       UToast({ message: '留言成功!', type: 'success' })
       
-      // 重新加载留言列表
-      pageData.page = 1;
-      loadingEnd.value = false;
-      get_LeaveAll();
+      // 更新总数
+      config.total++
     } else {
       UToast({ message: '留言失败: ' + response.em, type: 'error' })
-      finish(null)
+      finish()
     }
   } catch (error) {
     console.error('提交留言失败:', error);
     UToast({ message: '网络错误，留言失败', type: 'error' })
-    finish(null)
+    finish()
   }
 }
 
