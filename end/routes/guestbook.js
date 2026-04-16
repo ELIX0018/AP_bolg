@@ -39,7 +39,7 @@ router.get('/', optionalAuth, validatePagination, (req, res) => {
       FROM guestbook g
       LEFT JOIN users u ON g.user_id = u.id
       WHERE g.parent_id IS NULL
-      ORDER BY g.created_at DESC
+      ORDER BY g.created_at ASC
       LIMIT ? OFFSET ?
     `;
 
