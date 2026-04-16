@@ -35,6 +35,7 @@ axios.interceptors.response.use(
         }
     },
     (error:any)  => {
+        return Promise.reject(error);
     }
 );
 
